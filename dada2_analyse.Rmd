@@ -1,6 +1,6 @@
 ---
 title: "DADA2-tutorial_Solange"
-output: github_document
+output: html_document
 ---
 
 #dada 2 tutorial#
