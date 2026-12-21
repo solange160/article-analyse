@@ -1,41 +1,28 @@
 ---
+---
 title: "mon article ADM"
 author: "Solange Gailhard"
 date: "2026-10-07"
-output: github_document
+output: html_document
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, eval = FALSE)
 ```
 
+Executer le script ena files dans 1 nouveau fichier (elles sont dans le fichier 'data article'), aller dans 'data article' et faire 'source ena...' et vérifier de bien être dans le bon working directory, verifié si bon nombre de fichier: 'ls' pour montrer les fichier. Pour les compter faire 'ls | wc -l'
 
-#executer le script ena files dans 1 nouveau fichier (elles sont dans le fichier 'data article')
-#aller dans 'data article' et faire 'source ena...' et vérifier de bien être dans le bon working directory
-#verifié si bon nombre de fichier: 'ls' pour montrer les fichier. Pour les compter faire 'ls | wc -l'
+Télécharger données brut et introduire métadonnées (tuto dada2) pour nos données, récupérer métadonnées dans sra run selector (mettre numero d'accession,) acceder à la table des métadonnées par échantillons (télécharger en cliquant sur metadata sous download) a telecharge une table excel et apres mettre la table dans le working directory. Le mettre direct dans l'environment (pas dans data article mais dans dada2) trouver 1 fonction de r pour importer un csv en table (dataframe) dans R sur tuto DADA2: creer liste fnfs (R1) et fnrs (R2): faire attention car pattern par les meme pour nos echantillons donc ne pas coller et adapter pour nos echantillons c'est _1.fastq.gz pour nous pour samplename = meme numero d'échantillons, normalement le coller c'est bon si bug sur vm: rénitialiser R (utiliser de saver workspace de l'environment souvent en lui donna t 1 nom) errorF = objet, prend beaucoup de temps a charger, va se trouver dans l'environment, ne pas le perdre donc save environment de travailler donc pas besoin de les regarder sur R plante
+ si vm plante, et perdu environment de travail. Pour recuperer, faire 'charger un environment de travail' pour pouvoir direct les recuperer donc pas besoin de tout recharger (eg: package, variables, ect) commentaires = ce qu'on fait et pourquoi on fait ca (rapport d'analyse): mélange de texte + code + figure. Commentaire pas avec # car en dehors des chunks de code R mettre le chemin complet pour les path, pas le tild echo = commande qui montre la valeur d'1 variable la commande path doit finir par 'data article' pour aller chercher les échantillions
 
-#télécharger données brut et introduire métadonnées (tuto dada2)
-#pour nos données, récupérer métadonnées dans sra run selector (mettre numero d'accession,) acceder à la table des métadonnées par échantillons (télécharger en cliquant sur metadata sous download) a telecharge une table excel et apres mettre la table dans le working directory. Le mettre direct dans l'environment (pas dans data article mais dans dada2)
-#trouver 1 fonction de r pour importer un csv en table (dataframe) dans R
-#sur tuto DADA2: creer liste fnfs (R1) et fnrs (R2): faire attention car pattern par les meme pour nos echantillons donc ne pas coller et adapter pour nos echantillons c'est _1.fastq.gz pour nous
-#pour samplename = meme numero d'échantillons, normalement le coller c'est bon
-#si bug sur vm: rénitialiser R (utiliser de saver workspace de l'environment souvent en lui donna t 1 nom)
-#errorF = objet, prend beaucoup de temps a charger, va se trouver dans l'environment, ne pas le perdre donc save environment de travailler donc pas besoin de les regarder sur R plante
-
-#si vm plante, et perdu environment de travail. Pour recuperer, faire 'charger un environment de travail' pour pouvoir direct les recuperer donc pas besoin de tout recharger (eg: package, variables, ect)
-#commentaires = ce qu'on fait et pourquoi on fait ca (rapport d'analyse): mélange de texte + code + figure. Commentaire pas avec # car en dehors des chunks de code R
-#mettre le chemin complet pour les path, pas le tild
-#echo = commande qui montre la valeur d'1 variable
-#la commande path doit finir par 'data article' pour aller chercher les échantillions
-
-```{r}
+```{r, eval = TRUE, warning = FALSE}
 library(dada2); packageVersion("dada2")
 ```
 
 After downloading the SraRun Table.csv and mu raw data, I downladed dada2 on Rstudio.
 The second step is to define the path variable, which is the path to the extracted directory.
 
-```{r}
+```{r, eval = TRUE}
 path <- "/home/rstudio/Dada2/Dada2/data article"
 list.files(path)
 metadata<-("SraRunTable.csv")
@@ -43,14 +30,14 @@ head(metadata)
 ```
 Now, that the raw data is loaded, we can start the analyse. Firstly, we need to rad the names of the fastq files. Then, we manipulate them so they match the lists of the forward and reverse fastq files. The 3rd line is to extract the sample names.
 
-```{r}
+```{r, eval = TRUE}
 fnFs_article <- sort(list.files(path, pattern="_1.fastq.gz", full.names = TRUE))
 fnRs_article <- sort(list.files(path, pattern="_2.fastq.gz", full.names = TRUE))
 sample.names <- sapply(strsplit(basename(fnFs_article), "_"), `[`, 1)
 ```
 
 This next line of code is to visualise the quality profile of the forward and reverse reads using a quality plot.
-```{r}
+```{r, eval = TRUE, warning = FALSE}
 plotQualityProfile(fnFs_article[1:2])
 plotQualityProfile(fnRs_article[1:2])
 ```
@@ -61,7 +48,7 @@ The reverse reads have a noticeable decline in quality toward the end of the seq
 Next, we have to filter and trim our data.
 We need to trunc our reads so we can merge them later. In the paper, they use the V3-V4 region and use "truncLen = c(270,210). However, when I run it, it can't create a file so I tried to increase the number of bp to increase the overlapping between forward and reverse.
 
-```{r}
+```{r, eval = FALSE}
 filtFs_article <- file.path(path, "filtered", paste0(sample.names, "_F_filt.fastq.gz"))
 filtRs_article <- file.path(path, "filtered", paste0(sample.names, "_R_filt.fastq.gz"))
 names(filtFs_article) <- sample.names
@@ -73,45 +60,54 @@ out <- filterAndTrim(fnFs_article, filtFs_article, fnRs_article, filtRs_article,
                     rm.phix = TRUE, compress = TRUE, multithread = FALSE)
 head(out)
 ```
+When using filter and trim, many our our raw read pairs passed our quality filters. We keep a higher expected-error tolerance on the reverse reads so we don't lose too many reads. We also discard the low-quality sequences and the contamination.
 
 Now, we need to learn the error rates of our data. To do this, we need to use 'learnErrors (filtFs, multithread=TRUE)'. It generates the error model for forward and backward sequences using DADA2. It helps evaluate sequencing error rates using the quality score.
-```{r}
+```{r, eval = FALSE}
 errF_article <- learnErrors(filtFs_article, multithread = TRUE)
 errR_article <- learnErrors(filtRs_article, multithread = TRUE)
 
 ```
 
 Now, we need to visualise the estimated errors. To do this, we need to use 'plotErrors(errF, nominalQ=TRUE)'. It generates plots that compare the observed error rates against the fitted model, using its theoretical expected curve.
-```{r}
+```{r, eval = FALSE}
 plotErrors(errF_article, nominalQ=TRUE)
 plotErrors(errR_article, nominalQ=TRUE)
 ```
+In both plots, we estimated the error rates, which decreases as the quality score increases, following the expected theoretical trend. 
 
+```{r show_plot_errors, eval = TRUE, warning = FALSE, message = FALSE}
+library(dada2)
+errF_article <- readRDS("errF_article.rds")
+plotErrors(errF_article, nominalQ = TRUE)
+```
 Now, we're going to start doing sample inference
 ```{r}
 garder <- out[, "reads.out"] > 0
 filtFs_article <- filtFs_article[garder]
 filtRs_article <- filtRs_article[garder]
-# 3. Exécuter dada() sur les brins Forward et Reverse
+
 dadaFs_article <- dada(filtFs_article, err = errF_article, multithread = TRUE)
-
-
-```
-
-```{r}
 dadaRs_article <- dada(filtRs_article, err = errR_article, multithread = TRUE)
+
 ```
+We rempved the empty filtered files so we can continue with dada(). Using the error models, DADA2 denoised each sample independantly by collapsing sequencing errors into high-resolution ASVs rather than clustering reads with a 97% similarity threshold.
+
+
 Now, we inspect the returned dada-class object:
 ```{r}
 dadaFs_article[[1]]
 dadaRs_article[[1]]
 ```
 
+
 ```{r}
 mergers <- mergePairs(dadaFs_article, filtFs_article, dadaRs_article, filtRs_article, verbose=TRUE)
 # Inspect the merger data.frame from the first sample
 head(mergers[[1]])
 ```
+Most denoised variants are overlapping successfully and can be merged with minimal mismatches, which confirms that truncating at c(270,220) preserved enough overlapping between the forward and the reverse reads. These merged sequences were kept was only full-length sequences.
+
 Next, we need to construct an amplicon sequence variant table. It gives us a high-resolution version of the OTU table.
 ```{r}
 seqtab_article <- makeSequenceTable(mergers)
@@ -123,16 +119,16 @@ Once we have it, we can inspect the distribution of sequence lengths.
 table(nchar(getSequences(seqtab_article)))
 
 ```
+This chunk combines 2 16S rRNA amplicon sets (bacterial and archaeal), which is why merged sequences cluster into different dominant length groups, which correspond to their amplicon sizes.
 
-Noow, we need to remove chimeras. 
+Now, we need to remove chimeras. 
 ```{r}
 seqtab.nochim_article <- removeBimeraDenovo(seqtab_article, method="consensus", multithread=TRUE, verbose=TRUE)
 dim(seqtab.nochim_article)
-```
-```{r}
 sum(seqtab.nochim_article)/sum(seqtab_article)
 
 ```
+This chunk removes a large number of unique ASV sequences, which are common in environmental communities.
 
 Now, we are going to track reads through the pipeline
 ```{r}
@@ -143,6 +139,7 @@ colnames(track_article) <- c("input", "filtered", "denoisedF", "denoisedR", "mer
 rownames(track_article) <- sample.names
 head(track_article)
 ```
+This chunk tracks read counts across each steps to verify if there is no collapse at a single step of the pipeline.
 
 Then, we will asign taxonomy
 ```{r}
@@ -156,7 +153,8 @@ rownames(taxa.print) <- NULL
 head(taxa.print)
 ```
 
-```{r}
+
+```{r load_phyloseq, eval = TRUE, message = FALSE, warning = FALSE}
 library(DECIPHER); packageVersion("DECIPHER")
 library(phyloseq); packageVersion("phyloseq")
 library(Biostrings); packageVersion("Biostrings")
@@ -238,21 +236,25 @@ taxa_names(ps_article) <- paste0("ASV", seq(ntaxa(ps_article)))
 ps_article
 ```
 
-```{r}
+```{r, eval = TRUE, message = FALSE, warning = FALSE}
+ps_article <- readRDS("ps_article.rds")
+```
+
+```{r, eval = TRUE}
 ps_bact <- subset_samples(ps_article, Domain == "Bacteria")
 
 plot_richness(ps_bact, x = "Station", measures = "Shannon", color = "Water_depth")
 ```
 
+```{r, eval = TRUE}
 
-```{r}
-
-ps_bact <- subset_samples(ps_article, Domain == "Archaea")
-
-plot_richness(ps_bact, x = "Station", measures = "Shannon", color = "Water_depth")
+ps_arch <- subset_samples(ps_article, Domain == "Archaea")
+plot_richness(ps_arch, x = "Station", measures = "Shannon", color = "Water_depth")
 ```
 
-```{r}
+Those 2 previous graphs are showing a Shannon diversity of bacteria and archaea, comparing <100m and >100m. It's designed to show if there is a different in diversity, depending on the water depth.
+
+```{r, eval = TRUE}
 ps_bact <- subset_samples(ps_article, Domain == "Bacteria")
 ps_bact <- prune_taxa(taxa_sums(ps_bact) > 0, ps_bact)
 
@@ -262,11 +264,9 @@ ord.nmds.bray_bact <- ordinate(ps_bact.prop, method = "NMDS", distance = "bray")
 
 plot_ordination(ps_bact.prop, ord.nmds.bray_bact, color = "Water_depth", title = "Bray NMDS - Bacteria")
 ```
-```{r}
-ps_article <- readRDS("ps_article.rds")
-```
 
-```{r}
+
+```{r, eval = TRUE}
 ps_arch <- subset_samples(ps_article, Domain == "Archaea")
 ps_arch <- prune_taxa(taxa_sums(ps_arch) > 0, ps_arch)
 
@@ -276,23 +276,24 @@ ord.nmds.bray_arch <- ordinate(ps_arch.prop, method = "NMDS", distance = "bray")
 plot_ordination(ps_arch.prop, ord.nmds.bray_arch, color = "Water_depth", title = "Bray NMDS - Archaea")
 ```
 
+The last 2 graphs show the Bray-Curtis NMDS ordination of Bacteria and Archaea. It helps us visualise the differences in composition in their community according to water depth.
 
-```{r, fig.width=10, fig.height=5}
-ps_arch <- subset_samples(ps_article, Domain == "Archaea")
-ps_arch <- prune_taxa(taxa_sums(ps_arch) > 0, ps_arch)
-tax_table(ps_arch)[is.na(tax_table(ps_arch))] <- "Unclassified"
+```{r, eval = TRUE, fig.width=10, fig.height=5}
+ps_bact <- subset_samples(ps_article, Domain == "Bacteria")
+ps_bact <- prune_taxa(taxa_sums(ps_bact) > 0, ps_bact)
+tax_table(ps_bact)[is.na(tax_table(ps_bact))] <- "Unclassified"
 
-ps_phy_arch <- tax_glom(ps_arch, taxrank = "Phylum")
-ps_phy_arch <- transform_sample_counts(ps_phy_arch, function(x) x / sum(x))
-top10_arch <- head(names(sort(taxa_sums(ps_phy_arch), decreasing = TRUE)), 10)
-ps.arch10 <- prune_taxa(top10_arch, ps_phy_arch)
+ps_phy_bact <- tax_glom(ps_bact, taxrank = "Phylum")
+ps_phy_bacy <- transform_sample_counts(ps_phy_bact, function(x) x / sum(x))
+top10_bact <- head(names(sort(taxa_sums(ps_phy_bact), decreasing = TRUE)), 10)
+ps.bact10 <- prune_taxa(top10_bact, ps_phy_bact)
 
-plot_bar(ps.arch10, x = "Station", fill = "Phylum") +
+plot_bar(ps.bact10, x = "Station", fill = "Phylum") +
   facet_wrap(~Water_depth, scales = "free_x")
 ```
 
 
-```{r, fig.width=10, fig.height=5}
+```{r,eval = TRUE, fig.width=10, fig.height=5}
 ps_arch <- subset_samples(ps_article, Domain == "Archaea")
 ps_arch <- subset_taxa(ps_arch, Kingdom == "Archaea" & !is.na(Phylum) & Phylum != "Unclassified")
 ps_arch <- prune_taxa(taxa_sums(ps_arch) > 0, ps_arch)
@@ -306,3 +307,4 @@ plot_bar(ps.arch10, x = "Station", fill = "Phylum") +
   facet_wrap(~Water_depth, scales = "free_x")
 ```
 
+The last 2 graphs show the abondance relative top 10 phyla of, both, bacteria and archaea.
