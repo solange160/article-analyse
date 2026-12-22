@@ -265,7 +265,6 @@ ord.nmds.bray_bact <- ordinate(ps_bact.prop, method = "NMDS", distance = "bray")
 plot_ordination(ps_bact.prop, ord.nmds.bray_bact, color = "Water_depth", title = "Bray NMDS - Bacteria")
 ```
 
-
 ```{r, eval = TRUE}
 ps_arch <- subset_samples(ps_article, Domain == "Archaea")
 ps_arch <- prune_taxa(taxa_sums(ps_arch) > 0, ps_arch)
@@ -276,7 +275,7 @@ ord.nmds.bray_arch <- ordinate(ps_arch.prop, method = "NMDS", distance = "bray")
 plot_ordination(ps_arch.prop, ord.nmds.bray_arch, color = "Water_depth", title = "Bray NMDS - Archaea")
 ```
 
-The last 2 graphs show the Bray-Curtis NMDS ordination of Bacteria and Archaea. It helps us visualise the differences in composition in their community according to water depth.
+The last 2 graphs show the Bray-Curtis NMDS ordination of Bacteria and Archaea. It helps us visualise the differences in composition in their community according to water depth. For the bacteria, we see a clear a group of the shallow sample (<100m) homogeneously grouped together on the right. Deep sample (>100m) are scattered on the left and the center. For the archaea, we see a clear a group of the shallow sample (<100m) tightly grouped together on the right. Deep sample (>100m) are scattered on the left and the center. Overall, it seems that water depth has a significant influence on bacterial and archaeal communities and their structure. Shallow stations seem to have more uniform and structured communities, while deeper sites seem to have a greater diversity across their communities.
 
 ```{r, eval = TRUE, fig.width=10, fig.height=5}
 ps_bact <- subset_samples(ps_article, Domain == "Bacteria")
@@ -285,10 +284,10 @@ tax_table(ps_bact)[is.na(tax_table(ps_bact))] <- "Unclassified"
 
 ps_phy_bact <- tax_glom(ps_bact, taxrank = "Phylum")
 ps_phy_bacy <- transform_sample_counts(ps_phy_bact, function(x) x / sum(x))
-top10_bact <- head(names(sort(taxa_sums(ps_phy_bact), decreasing = TRUE)), 10)
-ps.bact10 <- prune_taxa(top10_bact, ps_phy_bact)
+top20_bact <- head(names(sort(taxa_sums(ps_phy_bact), decreasing = TRUE)), 20)
+ps.bact20 <- prune_taxa(top20_bact, ps_phy_bact)
 
-plot_bar(ps.bact10, x = "Station", fill = "Phylum") +
+plot_bar(ps.bact20, x = "Station", fill = "Phylum") +
   facet_wrap(~Water_depth, scales = "free_x")
 ```
 
@@ -300,11 +299,11 @@ ps_arch <- prune_taxa(taxa_sums(ps_arch) > 0, ps_arch)
 
 ps_phy_arch <- tax_glom(ps_arch, taxrank = "Phylum")
 ps_phy_arch <- transform_sample_counts(ps_phy_arch, function(x) x / sum(x))
-top10_arch <- head(names(sort(taxa_sums(ps_phy_arch), decreasing = TRUE)), 10)
-ps.arch10 <- prune_taxa(top10_arch, ps_phy_arch)
+top20_arch <- head(names(sort(taxa_sums(ps_phy_arch), decreasing = TRUE)), 20)
+ps.arch20 <- prune_taxa(top20_arch, ps_phy_arch)
 
-plot_bar(ps.arch10, x = "Station", fill = "Phylum") +
+plot_bar(ps.arch20, x = "Station", fill = "Phylum") +
   facet_wrap(~Water_depth, scales = "free_x")
 ```
 
-The last 2 graphs show the abondance relative top 10 phyla of, both, bacteria and archaea.
+The last 2 graphs show the abondance relative top 20 phyla of, both, bacteria and archaea.For bacteria, Pseudomonadota and Planctomycetota dominate the community across both depths. However, some phyla show a difference across both depths. Bacteroidota and Thermodesulfobacteriota appear more prominent in shallow stations, while Acidobacteriota, Gemmatimonadota, Myxococcota, and Nitrospirota seem to be more prominent in deeper stations.For the Archaea, the data contained only 6 phyla and we can see that Thermoproteota are the major phylum present across all stations and depths. Overall, bacterial communities have a much diversed composition of phylum and water with the depth of the station. Archaeal communities are dominated by Thermoproteota.
