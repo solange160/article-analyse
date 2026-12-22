@@ -163,58 +163,11 @@ theme_set(theme_bw())
 
 ```
 
-For the next part, I  couldn't find a way to use the DADA2 tutorial chunk of code. The data from the article were labeled with genetic ENA/SRA run accession numbers. For all 59 samples (22 archaeal, 37 bacterial), I added the variables: Domain (separate primer sets), Cruise, Station, core Depth (1-3 cmbsf), and Water_depth (< 100 m vs >= 100 m, matching Figure 2).
+For the next part, we need to read the sample data from the SraRunTable.
 ```{r}
-meta_article <- data.frame(
-  Run = c(
-    # Archées (22 échantillons)
-    "ERR13294545", "ERR13294546", "ERR13294547", # ARA07C ST07
-    "ERR13294542", "ERR13294543", "ERR13294544", # ARA07C ST05
-    "ERR13294540", "ERR13294541",                # ARA07C ST04
-    "ERR13294537", "ERR13294538", "ERR13294539", # ARA07C ST03
-    "ERR13294534", "ERR13294535", "ERR13294536", # ARA07C ST02
-    "ERR13294531", "ERR13294532", "ERR13294533", # ARA10C ST08
-    "ERR13294529", "ERR13294530",                # ARA10C ST15
-    "ERR13294526", "ERR13294527", "ERR13294528", # ARA10C ST14
-    # Bactéries (37 échantillons)
-    "ERR13294596", "ERR13294597", "ERR13294598", # ARA07C ST07
-    "ERR13294593", "ERR13294594", "ERR13294595", # ARA07C ST05
-    "ERR13294590", "ERR13294591", "ERR13294592", # ARA07C ST04
-    "ERR13294565", "ERR13294566", "ERR13294589", # ARA07C ST03
-    "ERR13294562", "ERR13294563", "ERR13294564", # ARA07C ST02
-    "ERR13294586", "ERR13294587", "ERR13294588", # ARA10C ST08
-    "ERR13294583", "ERR13294584", "ERR13294585", # ARA10C ST24
-    "ERR13294567", "ERR13294568", "ERR13294569", # ARA10C ST10
-    "ERR13294580", "ERR13294581", "ERR13294582", # ARA10C ST20
-    "ERR13294570", "ERR13294571", "ERR13294572", # ARA10C ST12
-    "ERR13294579",                               # ARA10C ST16
-    "ERR13294576", "ERR13294577", "ERR13294578", # ARA10C ST15
-    "ERR13294573", "ERR13294574", "ERR13294575"  # ARA10C ST14
-  ),
-  Domain = c(rep("Archaea", 22), rep("Bacteria", 37)),
-  Cruise = c(
-    rep("ARA07C", 14), rep("ARA10C", 8),
-    rep("ARA07C", 15), rep("ARA10C", 22)
-  ),
-  Station = c(
-    rep("ST07", 3), rep("ST05", 3), rep("ST04", 2), rep("ST03", 3), rep("ST02", 3),
-    rep("ST08", 3), rep("ST15", 2), rep("ST14", 3),
-    rep("ST07", 3), rep("ST05", 3), rep("ST04", 3), rep("ST03", 3), rep("ST02", 3),
-    rep("ST08", 3), rep("ST24", 3), rep("ST10", 3), rep("ST20", 3), rep("ST12", 3),
-    "ST16", rep("ST15", 3), rep("ST14", 3)
-  ),
-  Depth = factor(c(
-    1,2,3, 1,2,3, 2,3, 1,2,3, 1,2,3, 1,2,3, 2,3, 1,2,3,
-    1,2,3, 1,2,3, 1,2,3, 1,2,3, 1,2,3, 1,2,3, 1,2,3, 1,2,3, 1,2,3, 1,2,3, 2, 1,2,3, 1,2,3
-  )),
-  stringsAsFactors = FALSE
-)
-
-stations_profondes <- c("ST04", "ST03", "ST02", "ST16", "ST15", "ST14")
-meta_article$Water_depth <- ifelse(
-  meta_article$Station %in% stations_profondes, ">= 100 m", "< 100 m"
-)
-
+metadata <- read.csv("/home/rstudio/Dada2/Dada2/SraRunTable.csv", stringsAsFactors = FALSE)
+meta_article$Depth <- factor(meta_article$Depth)
+metadata <- read.csv("/home/rstudio/Dada2/Dada2/SraRunTable.csv", stringsAsFactors = FALSE)
 samdf_article <- merge(meta_article, metadata, by = "Run", all.x = TRUE)
 samples.out_article <- rownames(seqtab.nochim_article)
 samdf_article <- samdf_article[match(samples.out_article, samdf_article$Run), ]
